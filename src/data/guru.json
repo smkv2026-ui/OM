@@ -34,8 +34,8 @@
           ],
           "padukas": {
             "cx": 440,
-            "cy": 1088,
-            "w": 232,
+            "cy": 1085,
+            "w": 210,
             "art": {
               "lotus": "guru/lotus.webp",
               "padukas": "guru/padukas.webp"
@@ -43,7 +43,7 @@
           },
           "aura": [
             440,
-            690,
+            600,
             250
           ],
           "motes": [
