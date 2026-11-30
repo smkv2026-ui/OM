@@ -29,8 +29,8 @@
           ],
           "om": [
             440,
-            300,
-            116
+            175,
+            110
           ],
           "padukas": {
             "cx": 440,
@@ -69,19 +69,19 @@
           "caption": "Murti of Maheshwarnath BabaJi in a Himalayan cave.",
           "image": "guru/maheshwarnath.webp",
           "size": [
-            1086,
-            1448
+            864,
+            1200
           ],
           "aura": [
-            543,
-            720,
+            440,
+            600,
             250
           ],
           "motes": [
-            120,
-            150,
-            960,
-            1100
+            200,
+            260,
+            680,
+            960
           ],
           "see": {
             "src": "guru/maheshwarnath-sketch.webp",
@@ -92,14 +92,14 @@
             "title": "Maheshwarnath BabaJi"
           },
           "om": [
-            543,
-            178,
-            124
+            440,
+            175,
+            110
           ],
           "padukas": {
-            "cx": 543,
-            "cy": 1318,
-            "w": 250,
+            "cx": 440,
+            "cy": 1085,
+            "w": 210,
             "art": {
               "lotus": "guru/lotus.webp",
               "padukas": "guru/padukas.webp"
