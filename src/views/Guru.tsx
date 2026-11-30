@@ -10,19 +10,28 @@ import { LotusPadukas, LOTUS_ASPECT } from '../guru/art';
 import { GuruArt3D } from '../guru/Scene3D';
 import { Scene2D, STAGE, type GuruLayers } from '../guru/Scene2D';
 import { useZoom } from '../guru/zoom';
+import { Portrait, usePortraitZoom, type PortraitLayers, type PortraitSub } from '../guru/Portrait';
 import { useIsDesktop, useReducedMotion } from '../lib/hooks';
 import { navigate } from '../lib/router';
 import { openChakra, useSettings } from '../lib/store';
 import { CameraRig, Scene, type Preset } from '../three/Scene';
 
-interface Sub {
+interface LotusSub {
   id: string;
+  kind?: undefined;
   name: string;
   title: string;
   caption: string;
   center: ChakraId;
   art: { lotus: string; padukas: string };
 }
+interface PortraitSubT extends PortraitSub {
+  id: string;
+  kind: 'portrait';
+  name: string;
+  caption: string;
+}
+type Sub = LotusSub | PortraitSubT;
 interface Tab {
   id: string;
   name: string;
@@ -53,6 +62,83 @@ export default function Guru({ route }: { route: string }) {
   const [, , tabId, subId] = route.split('/');
   const tab = TABS.find((t) => t.id === tabId) ?? TABS[0];
   const sub = tab.subtabs.find((s) => s.id === subId) ?? tab.subtabs[0];
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <TopBar title="Guru" subtitle={tab.name} />
+      <Tabs tab={tab} sub={sub} />
+      {sub.kind === 'portrait' ? <PortraitView key={sub.id} sub={sub} /> : <LotusView key={sub.id} sub={sub} />}
+    </div>
+  );
+}
+
+function Tabs({ tab, sub }: { tab: Tab; sub: Sub }) {
+  return (
+    <div className="flex shrink-0 flex-col gap-2 px-4 pb-2 lg:px-6">
+      {TABS.length > 1 && (
+        <Segmented<string> label="Section" value={tab.id} onChange={(id) => navigate(`/guru/${id}`)} options={TABS.map((t) => ({ value: t.id, label: t.name }))} />
+      )}
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={tab.name}>
+        {TABS.length === 1 && <span className="eyebrow mr-1">{tab.name}</span>}
+        {tab.subtabs.map((s) => (
+          <button
+            key={s.id}
+            role="tab"
+            aria-selected={s.id === sub.id}
+            onClick={() => navigate(`/guru/${tab.id}/${s.id}`)}
+            className="btn !min-h-9 !rounded-full text-sm"
+            style={s.id === sub.id ? { borderColor: 'var(--gold)', color: 'var(--gold-ink)', boxShadow: '0 0 0 1px var(--gold) inset' } : undefined}
+          >
+            {s.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PortraitView({ sub }: { sub: PortraitSubT }) {
+  const desktop = useIsDesktop();
+  const reduce = useReducedMotion();
+  const [layers, setLayers] = useState<PortraitLayers>(() => read('om-guru-portrait', { fire: true, stars: true, snow: false }));
+  useEffect(() => localStorage.setItem('om-guru-portrait', JSON.stringify(layers)), [layers]);
+  const zoom = usePortraitZoom(sub);
+  return (
+    <div className="relative min-h-0 flex-1">
+      <div className={`absolute inset-0 flex items-center justify-center ${desktop ? 'px-6 pb-20' : 'px-2 pb-[150px]'}`} role="img" aria-label={`${sub.title}: ${sub.caption}`}>
+        <div className="h-full max-h-full overflow-hidden rounded-2xl shadow-2xl" style={{ aspectRatio: `${sub.size[0]} / ${sub.size[1]}`, maxWidth: '100%' }}>
+          <Portrait sub={sub} layers={layers} zoom={zoom} reduce={reduce} />
+        </div>
+      </div>
+      <div className={`pointer-events-none absolute z-20 flex flex-col items-center gap-2 ${desktop ? 'inset-x-0 bottom-3 px-3' : 'inset-x-2 bottom-[70px]'}`}>
+        <div className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center justify-center gap-2">
+          <Chip active={layers.fire} onClick={() => setLayers({ ...layers, fire: !layers.fire })} color="#ff8a2a">
+            Fire
+          </Chip>
+          <Chip active={layers.stars} onClick={() => setLayers({ ...layers, stars: !layers.stars })} color="#bcd4ff">
+            Stars
+          </Chip>
+          <Chip active={layers.snow} onClick={() => setLayers({ ...layers, snow: !layers.snow })} color="#e8f0ff">
+            Snow
+          </Chip>
+          <div className="glass flex items-center gap-1 rounded-2xl p-1">
+            <button className="btn btn-icon !h-9 !min-h-9 !w-9 !min-w-9 !rounded-xl !p-0" onClick={zoom.zoomOut} disabled={zoom.k <= 1} aria-label="Zoom out">
+              −
+            </button>
+            <span className="w-11 text-center text-xs tabular-nums text-muted">{Math.round(zoom.k * 100)}%</span>
+            <button className="btn btn-icon !h-9 !min-h-9 !w-9 !min-w-9 !rounded-xl !p-0" onClick={zoom.zoomIn} disabled={zoom.k >= 6} aria-label="Zoom in">
+              +
+            </button>
+          </div>
+          <button className="btn btn-icon glass !rounded-2xl" onClick={zoom.reset} aria-label="Fit" title="Fit">
+            <ResetIcon size={18} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LotusView({ sub }: { sub: LotusSub }) {
   const desktop = useIsDesktop();
   const reduce = useReducedMotion();
   const dark = useSettings((s) => s.theme) === 'dark';
@@ -88,30 +174,7 @@ export default function Guru({ route }: { route: string }) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <TopBar title="Guru" subtitle={tab.name} />
-      {/* tabs and sub-tabs */}
-      <div className="flex shrink-0 flex-col gap-2 px-4 pb-2 lg:px-6">
-        {TABS.length > 1 && (
-          <Segmented<string> label="Section" value={tab.id} onChange={(id) => navigate(`/guru/${id}`)} options={TABS.map((t) => ({ value: t.id, label: t.name }))} />
-        )}
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={tab.name}>
-          {TABS.length === 1 && <span className="eyebrow mr-1">{tab.name}</span>}
-          {tab.subtabs.map((s) => (
-            <button
-              key={s.id}
-              role="tab"
-              aria-selected={s.id === sub.id}
-              onClick={() => navigate(`/guru/${tab.id}/${s.id}`)}
-              className="btn !min-h-9 !rounded-full text-sm"
-              style={s.id === sub.id ? { borderColor: 'var(--gold)', color: 'var(--gold-ink)', boxShadow: '0 0 0 1px var(--gold) inset' } : undefined}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
+    <>
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0" role="img" aria-label={`${sub.title}: ${sub.caption}`}>
           {mode === '2d' ? (
@@ -195,12 +258,12 @@ export default function Guru({ route }: { route: string }) {
         </div>
       </div>
       {viewer && createPortal(<Viewer sub={sub} lotus={layers.lotus} padukas={layers.padukas} onClose={() => setViewer(false)} onToggle={toggle} />, document.body)}
-    </div>
+    </>
   );
 }
 
 /** Full-screen view of the lotus with the Padukas: wheel / pinch to zoom, drag to pan. */
-function Viewer({ sub, lotus, padukas, onClose, onToggle }: { sub: Sub; lotus: boolean; padukas: boolean; onClose: () => void; onToggle: (k: 'lotus' | 'padukas') => void }) {
+function Viewer({ sub, lotus, padukas, onClose, onToggle }: { sub: LotusSub; lotus: boolean; padukas: boolean; onClose: () => void; onToggle: (k: 'lotus' | 'padukas') => void }) {
   const W = 1000;
   const H = W * LOTUS_ASPECT;
   const zoom = useZoom({ x: -W * 0.55, y: -H * 0.55, w: W * 1.1, h: H * 1.1 }, 10);
