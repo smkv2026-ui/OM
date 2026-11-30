@@ -21,15 +21,15 @@
           "kind": "portrait",
           "name": "Maheshwarnath BabaJi",
           "title": "Maheshwarnath BabaJi",
-          "caption": "Maheshwarnath BabaJi in meditation in a Himalayan cave.",
+          "caption": "Murti of Maheshwarnath BabaJi in a Himalayan cave · zoom in for the drawing.",
           "image": "guru/maheshwarnath.webp",
           "size": [
             1086,
             1448
           ],
           "aura": [
-            532,
-            820,
+            543,
+            720,
             300
           ],
           "motes": [
@@ -37,7 +37,19 @@
             150,
             960,
             1100
-          ]
+          ],
+          "zoomImage": {
+            "src": "guru/maheshwarnath-sketch.webp",
+            "size": [
+              905,
+              1310
+            ],
+            "box": [
+              43,
+              0,
+              1000
+            ]
+          }
         }
       ]
     }

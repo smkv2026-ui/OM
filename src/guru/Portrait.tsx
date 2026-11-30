@@ -15,6 +15,8 @@ export interface PortraitSub {
   aura?: [number, number, number];
   /** area where dust motes drift in the light */
   motes?: [number, number, number, number];
+  /** a second picture that fades in when zooming in: drawn at x, y with this width */
+  zoomImage?: { src: string; size: [number, number]; box: [number, number, number] };
   title: string;
 }
 export interface PortraitLayers {
@@ -76,13 +78,26 @@ export function Portrait({ sub, layers, zoom, reduce }: { sub: PortraitSub; laye
         </radialGradient>
       </defs>
       <image href={asset(sub.image)} x={0} y={0} width={w} height={h} />
-      {layers.glow && sub.aura && (
+      {sub.zoomImage && zoom.k > 1.3 && (() => {
+        const z = sub.zoomImage;
+        const [zx, zy, zw] = z.box;
+        const zh = (zw * z.size[1]) / z.size[0];
+        const o = Math.min(1, (zoom.k - 1.3) / 0.9);
+        return (
+          <g opacity={o}>
+            <rect x={0} y={0} width={w} height={h} fill="#eeebe4" />
+            <image href={asset(z.src)} x={zx} y={zy} width={zw} height={zh} />
+          </g>
+        );
+      })()}
+      {layers.glow && sub.aura && zoom.k <= 1.3 && (
         <g style={{ mixBlendMode: 'screen' }} pointerEvents="none">
           <ellipse cx={sub.aura[0]} cy={sub.aura[1]} rx={sub.aura[2] * (1 + 0.05 * Math.sin(t * 0.8))} ry={sub.aura[2] * 1.45 * (1 + 0.05 * Math.sin(t * 0.8))} fill="url(#pf-aura)" opacity={0.55 + 0.25 * Math.sin(t * 0.8)} />
         </g>
       )}
       {layers.glow &&
         sub.motes &&
+        !(sub.zoomImage && zoom.k > 1.3) &&
         Array.from({ length: 46 }, (_, i) => {
           const [x0, y0, x1, y1] = sub.motes!;
           const f = (t * (0.012 + hash(i, 21) * 0.02) + hash(i, 22)) % 1;
