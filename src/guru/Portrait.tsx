@@ -11,12 +11,17 @@ export interface PortraitSub {
   size: [number, number];
   fire?: [number, number];
   stars?: [number, number, number, number][];
+  /** soft breathing glow: centre x, y and radius */
+  aura?: [number, number, number];
+  /** area where dust motes drift in the light */
+  motes?: [number, number, number, number];
   title: string;
 }
 export interface PortraitLayers {
   fire: boolean;
   stars: boolean;
   snow: boolean;
+  glow: boolean;
 }
 
 const hash = (i: number, k: number) => {
@@ -63,7 +68,29 @@ export function Portrait({ sub, layers, zoom, reduce }: { sub: PortraitSub; laye
           <feGaussianBlur stdDeviation="2.2" />
         </filter>
       </defs>
+      <defs>
+        <radialGradient id="pf-aura">
+          <stop offset="0" stopColor="#fff1c8" stopOpacity="0.55" />
+          <stop offset="0.5" stopColor="#ffd88a" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#ffd88a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <image href={asset(sub.image)} x={0} y={0} width={w} height={h} />
+      {layers.glow && sub.aura && (
+        <g style={{ mixBlendMode: 'screen' }} pointerEvents="none">
+          <ellipse cx={sub.aura[0]} cy={sub.aura[1]} rx={sub.aura[2] * (1 + 0.05 * Math.sin(t * 0.8))} ry={sub.aura[2] * 1.45 * (1 + 0.05 * Math.sin(t * 0.8))} fill="url(#pf-aura)" opacity={0.55 + 0.25 * Math.sin(t * 0.8)} />
+        </g>
+      )}
+      {layers.glow &&
+        sub.motes &&
+        Array.from({ length: 46 }, (_, i) => {
+          const [x0, y0, x1, y1] = sub.motes!;
+          const f = (t * (0.012 + hash(i, 21) * 0.02) + hash(i, 22)) % 1;
+          const x = x0 + hash(i, 23) * (x1 - x0) + Math.sin(t * 0.3 + i) * 25;
+          const y = y1 - f * (y1 - y0);
+          const tw = 0.4 + 0.6 * Math.max(0, Math.sin(t * (0.7 + hash(i, 24)) + i));
+          return <circle key={`m${i}`} cx={x} cy={y} r={1.4 + hash(i, 25) * 2.2} fill="#fff4d6" opacity={Math.sin(f * Math.PI) * tw * 0.75} pointerEvents="none" />;
+        })}
 
       {layers.stars &&
         (sub.stars ?? []).map(([x0, y0, x1, y1], r) =>

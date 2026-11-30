@@ -99,7 +99,7 @@ function Tabs({ tab, sub }: { tab: Tab; sub: Sub }) {
 function PortraitView({ sub }: { sub: PortraitSubT }) {
   const desktop = useIsDesktop();
   const reduce = useReducedMotion();
-  const [layers, setLayers] = useState<PortraitLayers>(() => read('om-guru-portrait', { fire: true, stars: true, snow: false }));
+  const [layers, setLayers] = useState<PortraitLayers>(() => read('om-guru-portrait', { fire: true, stars: true, snow: false, glow: true }));
   useEffect(() => localStorage.setItem('om-guru-portrait', JSON.stringify(layers)), [layers]);
   const zoom = usePortraitZoom(sub);
   return (
@@ -111,12 +111,21 @@ function PortraitView({ sub }: { sub: PortraitSubT }) {
       </div>
       <div className={`pointer-events-none absolute z-20 flex flex-col items-center gap-2 ${desktop ? 'inset-x-0 bottom-3 px-3' : 'inset-x-2 bottom-[70px]'}`}>
         <div className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center justify-center gap-2">
-          <Chip active={layers.fire} onClick={() => setLayers({ ...layers, fire: !layers.fire })} color="#ff8a2a">
-            Fire
-          </Chip>
-          <Chip active={layers.stars} onClick={() => setLayers({ ...layers, stars: !layers.stars })} color="#bcd4ff">
-            Stars
-          </Chip>
+          {sub.aura && (
+            <Chip active={layers.glow} onClick={() => setLayers({ ...layers, glow: !layers.glow })} color="#ffd88a">
+              Glow
+            </Chip>
+          )}
+          {sub.fire && (
+            <Chip active={layers.fire} onClick={() => setLayers({ ...layers, fire: !layers.fire })} color="#ff8a2a">
+              Fire
+            </Chip>
+          )}
+          {sub.stars && (
+            <Chip active={layers.stars} onClick={() => setLayers({ ...layers, stars: !layers.stars })} color="#bcd4ff">
+              Stars
+            </Chip>
+          )}
           <Chip active={layers.snow} onClick={() => setLayers({ ...layers, snow: !layers.snow })} color="#e8f0ff">
             Snow
           </Chip>

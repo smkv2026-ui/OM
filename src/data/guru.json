@@ -21,23 +21,22 @@
           "kind": "portrait",
           "name": "Maheshwarnath BabaJi",
           "title": "Maheshwarnath BabaJi",
-          "caption": "Maheshwarnath BabaJi in meditation at a Himalayan cave.",
+          "caption": "Maheshwarnath BabaJi in meditation in a Himalayan cave.",
           "image": "guru/maheshwarnath.webp",
           "size": [
-            1200,
-            1500
+            1086,
+            1448
           ],
-          "fire": [
-            1032,
-            1300
+          "aura": [
+            532,
+            820,
+            300
           ],
-          "stars": [
-            [
-              0,
-              0,
-              1200,
-              560
-            ]
+          "motes": [
+            120,
+            150,
+            960,
+            1100
           ]
         }
       ]
