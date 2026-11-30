@@ -15,8 +15,8 @@ export interface PortraitSub {
   aura?: [number, number, number];
   /** area where dust motes drift in the light */
   motes?: [number, number, number, number];
-  /** a second picture that fades in when zooming in: drawn at x, y with this width */
-  zoomImage?: { src: string; size: [number, number]; box: [number, number, number] };
+  /** the picture shown by "Zoom & see" */
+  see?: { src: string; size: [number, number]; title: string };
   title: string;
 }
 export interface PortraitLayers {
@@ -78,26 +78,13 @@ export function Portrait({ sub, layers, zoom, reduce }: { sub: PortraitSub; laye
         </radialGradient>
       </defs>
       <image href={asset(sub.image)} x={0} y={0} width={w} height={h} />
-      {sub.zoomImage && zoom.k > 1.3 && (() => {
-        const z = sub.zoomImage;
-        const [zx, zy, zw] = z.box;
-        const zh = (zw * z.size[1]) / z.size[0];
-        const o = Math.min(1, (zoom.k - 1.3) / 0.9);
-        return (
-          <g opacity={o}>
-            <rect x={0} y={0} width={w} height={h} fill="#eeebe4" />
-            <image href={asset(z.src)} x={zx} y={zy} width={zw} height={zh} />
-          </g>
-        );
-      })()}
-      {layers.glow && sub.aura && zoom.k <= 1.3 && (
+      {layers.glow && sub.aura && (
         <g style={{ mixBlendMode: 'screen' }} pointerEvents="none">
           <ellipse cx={sub.aura[0]} cy={sub.aura[1]} rx={sub.aura[2] * (1 + 0.05 * Math.sin(t * 0.8))} ry={sub.aura[2] * 1.45 * (1 + 0.05 * Math.sin(t * 0.8))} fill="url(#pf-aura)" opacity={0.55 + 0.25 * Math.sin(t * 0.8)} />
         </g>
       )}
       {layers.glow &&
         sub.motes &&
-        !(sub.zoomImage && zoom.k > 1.3) &&
         Array.from({ length: 46 }, (_, i) => {
           const [x0, y0, x1, y1] = sub.motes!;
           const f = (t * (0.012 + hash(i, 21) * 0.02) + hash(i, 22)) % 1;
@@ -154,5 +141,44 @@ export function Portrait({ sub, layers, zoom, reduce }: { sub: PortraitSub; laye
           return <circle key={`s${i}`} cx={x} cy={y} r={1.6 + hash(i, 14) * 2.6} fill="#f4f8ff" opacity={0.55 + 0.35 * hash(i, 15)} />;
         })}
     </svg>
+  );
+}
+
+/** Full-screen picture: wheel / pinch to zoom, drag to pan, double-tap to zoom in. */
+export function ImageViewer({ src, size, title, onClose }: { src: string; size: [number, number]; title: string; onClose: () => void }) {
+  const [w, h] = size;
+  const zoom = useZoom({ x: -w * 0.03, y: -h * 0.03, w: w * 1.06, h: h * 1.06 }, 10);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[100] flex flex-col" style={{ background: 'color-mix(in oklab, var(--bg) 92%, black)' }} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="pt-safe flex shrink-0 items-center gap-2 px-4 py-2">
+        <p className="font-display min-w-0 flex-1 truncate text-lg">{title}</p>
+        <button className="btn btn-icon !rounded-full" onClick={onClose} aria-label="Close" autoFocus>
+          ✕
+        </button>
+      </div>
+      <svg viewBox={zoom.viewBox} className="min-h-0 w-full flex-1 select-none" {...zoom.bind}>
+        <image href={asset(src)} x={0} y={0} width={w} height={h} />
+      </svg>
+      <div className="pb-safe flex shrink-0 flex-wrap items-center justify-center gap-2 px-4 py-3">
+        <div className="glass flex items-center gap-1 rounded-2xl p-1">
+          <button className="btn btn-icon !h-9 !min-h-9 !w-9 !min-w-9 !rounded-xl !p-0" onClick={zoom.zoomOut} disabled={zoom.k <= 1} aria-label="Zoom out">
+            −
+          </button>
+          <span className="w-12 text-center text-xs tabular-nums text-muted">{Math.round(zoom.k * 100)}%</span>
+          <button className="btn btn-icon !h-9 !min-h-9 !w-9 !min-w-9 !rounded-xl !p-0" onClick={zoom.zoomIn} disabled={zoom.k >= 10} aria-label="Zoom in">
+            +
+          </button>
+        </div>
+        <button className="btn glass !min-h-10 !rounded-2xl text-xs" onClick={zoom.reset}>
+          Fit
+        </button>
+        <p className="w-full text-center text-[0.7rem] text-faint">Pinch or scroll to zoom · drag to move · double-tap to zoom in</p>
+      </div>
+    </div>
   );
 }

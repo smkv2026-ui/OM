@@ -10,7 +10,7 @@ import { LotusPadukas, LOTUS_ASPECT } from '../guru/art';
 import { GuruArt3D } from '../guru/Scene3D';
 import { Scene2D, STAGE, type GuruLayers } from '../guru/Scene2D';
 import { useZoom } from '../guru/zoom';
-import { Portrait, usePortraitZoom, type PortraitLayers, type PortraitSub } from '../guru/Portrait';
+import { ImageViewer, Portrait, usePortraitZoom, type PortraitLayers, type PortraitSub } from '../guru/Portrait';
 import { useIsDesktop, useReducedMotion } from '../lib/hooks';
 import { navigate } from '../lib/router';
 import { openChakra, useSettings } from '../lib/store';
@@ -102,6 +102,7 @@ function PortraitView({ sub }: { sub: PortraitSubT }) {
   const [layers, setLayers] = useState<PortraitLayers>(() => read('om-guru-portrait', { fire: true, stars: true, snow: false, glow: true }));
   useEffect(() => localStorage.setItem('om-guru-portrait', JSON.stringify(layers)), [layers]);
   const zoom = usePortraitZoom(sub);
+  const [seeing, setSeeing] = useState(false);
   return (
     <div className="relative min-h-0 flex-1">
       <div className={`absolute inset-0 flex items-center justify-center ${desktop ? 'px-6 pb-20' : 'px-2 pb-[150px]'}`} role="img" aria-label={`${sub.title}: ${sub.caption}`}>
@@ -141,8 +142,14 @@ function PortraitView({ sub }: { sub: PortraitSubT }) {
           <button className="btn btn-icon glass !rounded-2xl" onClick={zoom.reset} aria-label="Fit" title="Fit">
             <ResetIcon size={18} />
           </button>
+          {sub.see && (
+            <button className="btn glass !min-h-11 !rounded-2xl !px-3 text-xs" onClick={() => setSeeing(true)} title={`See ${sub.see.title} up close`}>
+              🔍 <span>Zoom &amp; see</span>
+            </button>
+          )}
         </div>
       </div>
+      {seeing && sub.see && createPortal(<ImageViewer {...sub.see} onClose={() => setSeeing(false)} />, document.body)}
     </div>
   );
 }
