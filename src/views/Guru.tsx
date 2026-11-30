@@ -99,7 +99,7 @@ function Tabs({ tab, sub }: { tab: Tab; sub: Sub }) {
 function PortraitView({ sub }: { sub: PortraitSubT }) {
   const desktop = useIsDesktop();
   const reduce = useReducedMotion();
-  const [layers, setLayers] = useState<PortraitLayers>(() => read('om-guru-portrait', { fire: true, stars: true, snow: false, glow: true }));
+  const [layers, setLayers] = useState<PortraitLayers>(() => read('om-guru-portrait', { fire: true, stars: true, glow: true, padukas: true }));
   useEffect(() => localStorage.setItem('om-guru-portrait', JSON.stringify(layers)), [layers]);
   const zoom = usePortraitZoom(sub);
   const [seeing, setSeeing] = useState(false);
@@ -112,7 +112,7 @@ function PortraitView({ sub }: { sub: PortraitSubT }) {
       </div>
       <div className={`pointer-events-none absolute z-20 flex flex-col items-center gap-2 ${desktop ? 'inset-x-0 bottom-3 px-3' : 'inset-x-2 bottom-[70px]'}`}>
         <div className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center justify-center gap-2">
-          {sub.aura && (
+          {(sub.aura || sub.om) && (
             <Chip active={layers.glow} onClick={() => setLayers({ ...layers, glow: !layers.glow })} color="#ffd88a">
               Glow
             </Chip>
@@ -127,9 +127,11 @@ function PortraitView({ sub }: { sub: PortraitSubT }) {
               Stars
             </Chip>
           )}
-          <Chip active={layers.snow} onClick={() => setLayers({ ...layers, snow: !layers.snow })} color="#e8f0ff">
-            Snow
-          </Chip>
+          {sub.padukas && (
+            <Chip active={layers.padukas} onClick={() => setLayers({ ...layers, padukas: !layers.padukas })} color="#e0a526">
+              Padukas
+            </Chip>
+          )}
           <div className="glass flex items-center gap-1 rounded-2xl p-1">
             <button className="btn btn-icon !h-9 !min-h-9 !w-9 !min-w-9 !rounded-xl !p-0" onClick={zoom.zoomOut} disabled={zoom.k <= 1} aria-label="Zoom out">
               −

@@ -1,9 +1,11 @@
 /**
  * A Guru portrait with a living scene: the painting, with flickering fire, rising sparks, twinkling
- * stars and (optionally) falling snow drawn on top. Zoom with wheel / pinch, drag to pan.
+ * stars, a breathing glow with the Om, and the Padukas on a lotus drawn on top. Zoom with wheel / pinch, drag to pan.
  */
 import { useEffect, useState } from 'react';
-import { asset } from './art';
+import { asset, LotusPadukas } from './art';
+
+const OM_ASPECT = 366 / 316;
 import { useZoom } from './zoom';
 
 export interface PortraitSub {
@@ -15,6 +17,10 @@ export interface PortraitSub {
   aura?: [number, number, number];
   /** area where dust motes drift in the light */
   motes?: [number, number, number, number];
+  /** Om above the head: centre x, y and width */
+  om?: [number, number, number];
+  /** Padukas on the lotus below the figure: centre and width */
+  padukas?: { cx: number; cy: number; w: number; art: { lotus: string; padukas: string } };
   /** the picture shown by "Zoom & see" */
   see?: { src: string; size: [number, number]; title: string };
   title: string;
@@ -22,7 +28,7 @@ export interface PortraitSub {
 export interface PortraitLayers {
   fire: boolean;
   stars: boolean;
-  snow: boolean;
+  padukas: boolean;
   glow: boolean;
 }
 
@@ -71,6 +77,12 @@ export function Portrait({ sub, layers, zoom, reduce }: { sub: PortraitSub; laye
         </filter>
       </defs>
       <defs>
+        <radialGradient id="pf-om-glow">
+          <stop offset="0" stopColor="#fff6d6" stopOpacity="1" />
+          <stop offset="0.45" stopColor="#ffd56a" stopOpacity="0.9" />
+          <stop offset="0.75" stopColor="#f0a828" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#e08a10" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id="pf-aura">
           <stop offset="0" stopColor="#fff1c8" stopOpacity="0.55" />
           <stop offset="0.5" stopColor="#ffd88a" stopOpacity="0.18" />
@@ -132,14 +144,26 @@ export function Portrait({ sub, layers, zoom, reduce }: { sub: PortraitSub; laye
         </g>
       )}
 
-      {layers.snow &&
-        Array.from({ length: 90 }, (_, i) => {
-          const sp = 0.03 + hash(i, 11) * 0.05;
-          const f = (t * sp + hash(i, 12)) % 1;
-          const x = (hash(i, 13) * w + Math.sin(t * 0.7 + i) * 30) % w;
-          const y = f * h;
-          return <circle key={`s${i}`} cx={x} cy={y} r={1.6 + hash(i, 14) * 2.6} fill="#f4f8ff" opacity={0.55 + 0.35 * hash(i, 15)} />;
-        })}
+      {/* Padukas on the lotus, below the figure */}
+      {layers.padukas && sub.padukas && (
+        <g transform={`translate(${sub.padukas.cx} ${sub.padukas.cy})`} style={{ filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.55))' }}>
+          <LotusPadukas w={sub.padukas.w} art={sub.padukas.art} />
+        </g>
+      )}
+
+      {/* Om above the head with a golden circular glow behind it */}
+      {layers.glow && sub.om && (() => {
+        const [ox, oy, ow] = sub.om;
+        const oh = ow * OM_ASPECT;
+        const pulse = 1 + 0.05 * Math.sin(t * 1.2);
+        return (
+          <g pointerEvents="none">
+            <circle cx={ox} cy={oy} r={ow * 0.95 * pulse} fill="url(#pf-om-glow)" />
+            <circle cx={ox} cy={oy} r={ow * 0.62} fill="none" stroke="#ffd878" strokeOpacity={0.55 + 0.2 * Math.sin(t * 1.2)} strokeWidth={ow * 0.025} />
+            <image href={asset('guru/om.png')} x={ox - ow / 2} y={oy - oh / 2} width={ow} height={oh} />
+          </g>
+        );
+      })()}
     </svg>
   );
 }
