@@ -21,37 +21,45 @@
           "kind": "portrait",
           "name": "Sri Guru BabaJi",
           "title": "Sri Guru BabaJi",
-          "caption": "Sri Guru BabaJi in meditation in the Himalayas.",
+          "caption": "Sri Guru BabaJi in meditation in a Himalayan cave.",
           "image": "guru/sri-guru-babaji.webp",
           "size": [
-            914,
-            1610
+            864,
+            1200
           ],
           "om": [
-            457,
-            68,
-            104
+            440,
+            300,
+            116
           ],
           "padukas": {
-            "cx": 457,
-            "cy": 1430,
-            "w": 330,
+            "cx": 440,
+            "cy": 1088,
+            "w": 232,
             "art": {
               "lotus": "guru/lotus.webp",
               "padukas": "guru/padukas.webp"
             }
           },
           "aura": [
-            457,
-            640,
-            300
+            440,
+            690,
+            250
           ],
           "motes": [
-            80,
-            120,
-            840,
-            1150
-          ]
+            200,
+            260,
+            680,
+            960
+          ],
+          "see": {
+            "src": "guru/sri-guru-babaji-painting.webp",
+            "size": [
+              914,
+              1280
+            ],
+            "title": "Sri Guru BabaJi"
+          }
         },
         {
           "id": "maheshwarnath",
@@ -66,7 +74,7 @@
           ],
           "aura": [
             543,
-            800,
+            720,
             250
           ],
           "motes": [
@@ -85,13 +93,13 @@
           },
           "om": [
             543,
-            235,
-            150
+            178,
+            124
           ],
           "padukas": {
             "cx": 543,
-            "cy": 1300,
-            "w": 290,
+            "cy": 1318,
+            "w": 250,
             "art": {
               "lotus": "guru/lotus.webp",
               "padukas": "guru/padukas.webp"
